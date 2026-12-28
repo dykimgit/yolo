@@ -1,0 +1,91 @@
+{
+  "run_id": "20261228-202743_bus",
+  "created_at": "2026-12-28T20:27:43+09:00",
+  "input": {
+    "original_name": "bus.jpg",
+    "source": "Ultralytics 예제 사진 (https://ultralytics.com/images/bus.jpg)",
+    "share_condition": "ultralytics 패키지(AGPL-3.0)에 포함된 파일. 사진 자체의 이용 조건은 확인 필요",
+    "original_width": 810,
+    "original_height": 1080,
+    "original_sha256": "c02019c4979c191eb739ddd944445ef408dad5679acab6fd520ef9d434bfbc63",
+    "saved_as": "input.jpg",
+    "saved_sha256": "26b0ec2433832330b828da66f3b7e382692e319fb4a46191ba572561cfb9dc56",
+    "width": 810,
+    "height": 1080,
+    "note": "회전 보정, 긴 변 최대 1920px로 축소, EXIF 제거 후 JPEG(품질 95)로 저장. 이 파일로 추론함"
+  },
+  "models": {
+    "detect": {
+      "file": "yolo26n.pt",
+      "sha256": "9b09cc8bf347f0fc8a5f7657480587f25db09b34bf33b0652110fb03a8ad4fef"
+    },
+    "segment": {
+      "file": "yolo26n-seg.pt",
+      "sha256": "361fbfabab285c3237700b6bb91d7ecfa602cd945fffda8dbe1242829b71e73f"
+    }
+  },
+  "packages": {
+    "python": "3.12.10",
+    "ultralytics": "8.4.264",
+    "torch": "2.16.0+cpu",
+    "torchvision": "0.29.2+cpu",
+    "numpy": "2.5.5",
+    "pillow": "13.0.0",
+    "flask": "3.1.3"
+  },
+  "execution": {
+    "location": "로컬 컴퓨터 (사진을 외부로 보내지 않음)",
+    "os": "Windows-10-10.0.19045-SP0",
+    "machine": "AMD64",
+    "output_dir": "outputs/yolo/20261228-202743_bus"
+  },
+  "settings": {
+    "imgsz": 640,
+    "device": "cpu",
+    "conf": [
+      0.25,
+      0.5
+    ],
+    "retina_masks": "segment 모델만 True (마스크를 input.jpg와 같은 크기로 저장)",
+    "max_side": 1920
+  },
+  "inference_ms": {
+    "detect_0.25": 206,
+    "segment_0.25": 154,
+    "detect_0.50": 24,
+    "segment_0.50": 39
+  },
+  "counts": {
+    "0.25": {
+      "detect": 5,
+      "segment": 5
+    },
+    "0.50": {
+      "detect": 5,
+      "segment": 5
+    }
+  },
+  "files": [
+    "code/app.py",
+    "code/detector.py",
+    "code/requirements.txt",
+    "code/templates/index.html",
+    "conf_0.25/boxes.json",
+    "conf_0.25/detect.jpg",
+    "conf_0.25/masks/001_person.png",
+    "conf_0.25/masks/002_person.png",
+    "conf_0.25/masks/003_bus.png",
+    "conf_0.25/masks/004_person.png",
+    "conf_0.25/masks/005_person.png",
+    "conf_0.25/segment.jpg",
+    "conf_0.50/boxes.json",
+    "conf_0.50/detect.jpg",
+    "conf_0.50/masks/001_person.png",
+    "conf_0.50/masks/002_person.png",
+    "conf_0.50/masks/003_bus.png",
+    "conf_0.50/masks/004_person.png",
+    "conf_0.50/masks/005_person.png",
+    "conf_0.50/segment.jpg",
+    "input.jpg"
+  ]
+}

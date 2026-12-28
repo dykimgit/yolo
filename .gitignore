@@ -30,3 +30,7 @@ desktop.ini
 # YOLO: datasets and training/prediction results
 datasets/
 runs/
+
+# Python
+.venv/
+__pycache__/

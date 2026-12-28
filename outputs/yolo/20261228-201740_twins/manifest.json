@@ -1,0 +1,89 @@
+{
+  "run_id": "20261228-201740_twins",
+  "created_at": "2026-12-28T20:17:40+09:00",
+  "input": {
+    "original_name": "twins.jpg",
+    "source": "아버지가 촬영 (제출자가 알려 줌)",
+    "share_condition": "제출자가 공개 동의를 받았다고 확인함 (2026-12-28)",
+    "original_width": 5760,
+    "original_height": 3840,
+    "original_sha256": "b30156225bc2bd5824d17383bc5b971551f29fbeac723d9067028f39f2fd77f0",
+    "saved_as": "input.jpg",
+    "saved_sha256": "bed92f32bfee703335f2de4155b0a86db064fa3db3e7e180cf4ff13c0d70cad8",
+    "width": 1920,
+    "height": 1280,
+    "note": "회전 보정, 긴 변 최대 1920px로 축소, EXIF 제거 후 JPEG(품질 95)로 저장. 이 파일로 추론함"
+  },
+  "models": {
+    "detect": {
+      "file": "yolo26n.pt",
+      "sha256": "9b09cc8bf347f0fc8a5f7657480587f25db09b34bf33b0652110fb03a8ad4fef"
+    },
+    "segment": {
+      "file": "yolo26n-seg.pt",
+      "sha256": "361fbfabab285c3237700b6bb91d7ecfa602cd945fffda8dbe1242829b71e73f"
+    }
+  },
+  "packages": {
+    "python": "3.12.10",
+    "ultralytics": "8.4.264",
+    "torch": "2.16.0+cpu",
+    "torchvision": "0.29.2+cpu",
+    "numpy": "2.5.5",
+    "pillow": "13.0.0",
+    "flask": "3.1.3"
+  },
+  "execution": {
+    "location": "로컬 컴퓨터 (사진을 외부로 보내지 않음)",
+    "os": "Windows-10-10.0.19045-SP0",
+    "machine": "AMD64",
+    "output_dir": "outputs/yolo/20261228-201740_twins"
+  },
+  "settings": {
+    "imgsz": 640,
+    "device": "cpu",
+    "conf": [
+      0.25,
+      0.5
+    ],
+    "retina_masks": "segment 모델만 True (마스크를 input.jpg와 같은 크기로 저장)",
+    "max_side": 1920
+  },
+  "inference_ms": {
+    "detect_0.25": 37,
+    "segment_0.25": 53,
+    "detect_0.50": 29,
+    "segment_0.50": 43
+  },
+  "counts": {
+    "0.25": {
+      "detect": 4,
+      "segment": 6
+    },
+    "0.50": {
+      "detect": 2,
+      "segment": 2
+    }
+  },
+  "files": [
+    "code/app.py",
+    "code/detector.py",
+    "code/requirements.txt",
+    "code/templates/index.html",
+    "conf_0.25/boxes.json",
+    "conf_0.25/detect.jpg",
+    "conf_0.25/masks/001_person.png",
+    "conf_0.25/masks/002_person.png",
+    "conf_0.25/masks/003_sports_ball.png",
+    "conf_0.25/masks/004_banana.png",
+    "conf_0.25/masks/005_hot_dog.png",
+    "conf_0.25/masks/006_apple.png",
+    "conf_0.25/segment.jpg",
+    "conf_0.50/boxes.json",
+    "conf_0.50/detect.jpg",
+    "conf_0.50/masks/001_person.png",
+    "conf_0.50/masks/002_person.png",
+    "conf_0.50/segment.jpg",
+    "input.jpg"
+  ]
+}

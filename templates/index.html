@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>로컬 YOLO 비교</title>
+<style>
+:root { --ink:#1B2A41; --mint:#0A6E6E; --soft:#E3F6F5; --line:#D3DCE3; --warn:#B63E21; }
+* { box-sizing:border-box; }
+body { margin:0; background:#FBFCFD; color:var(--ink); font:16px/1.6 "Malgun Gothic", "Apple SD Gothic Neo", sans-serif; }
+main { max-width:1280px; margin:0 auto; padding:32px 24px 64px; }
+h1 { margin:0; font-size:28px; } h2 { font-size:20px; margin:0 0 8px; } h3 { font-size:17px; margin:0 0 8px; }
+.sub { margin:4px 0 20px; color:#4A5B6C; }
+form { display:flex; flex-wrap:wrap; gap:12px; align-items:center; padding:20px; border:2px dashed #9FB3C1; border-radius:14px; background:#fff; }
+form.over { border-color:var(--mint); background:var(--soft); }
+button { font:inherit; font-weight:700; padding:9px 18px; border-radius:9px; border:2px solid var(--mint); background:#fff; color:var(--mint); cursor:pointer; }
+button.main, button[aria-pressed=true] { background:var(--mint); color:#fff; }
+button:disabled { opacity:.5; cursor:wait; }
+:focus-visible { outline:3px solid #FF7A59; outline-offset:2px; }
+#status { min-height:26px; margin:14px 0; } #status.error { color:var(--warn); font-weight:700; }
+.bar { display:flex; flex-wrap:wrap; gap:8px; margin:20px 0 14px; }
+.pair { display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); gap:20px; }
+.pane { background:#fff; border:1px solid var(--line); border-radius:14px; padding:16px; min-width:0; }
+.pane img { display:block; width:100%; max-height:640px; object-fit:contain; background:#EDF1F4; border-radius:8px; }
+.note { background:var(--soft); border-radius:12px; padding:14px 18px; margin:0 0 16px; }
+.scroll { overflow-x:auto; }
+table { width:100%; border-collapse:collapse; margin-top:12px; font-size:14px; }
+th, td { text-align:left; padding:6px 8px; border-bottom:1px solid var(--line); white-space:nowrap; }
+.gone { color:var(--warn); font-weight:700; }
+.files { margin-top:20px; } a { color:var(--mint); } code { overflow-wrap:anywhere; }
+.fields { display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); gap:10px 16px; width:100%; }
+.fields label, .live label { display:block; font-weight:700; font-size:14px; }
+input[type=text], select, textarea { font:inherit; width:100%; padding:7px 10px; border:1px solid #8A9AA8; border-radius:8px; background:#fff; color:var(--ink); }
+[hidden] { display:none !important; }
+.live { display:flex; flex-wrap:wrap; gap:10px 28px; align-items:center; margin-bottom:16px; }
+.live input[type=range] { width:320px; max-width:100%; accent-color:var(--mint); vertical-align:middle; }
+.pane canvas { display:block; width:100%; border-radius:8px; background:#EDF1F4; }
+pre { margin:12px 0 0; padding:12px; max-height:280px; overflow:auto; background:#1B2A41; color:#fff; border-radius:8px; font:13px/1.5 Consolas, monospace; }
+.pick { padding:2px 10px; font-size:13px; }
+.files dl { display:grid; grid-template-columns:auto 1fr; gap:4px 16px; margin:0 0 8px; } dt { font-weight:700; } dd { margin:0; overflow-wrap:anywhere; }
+td.wrap { white-space:normal; min-width:180px; }
+@media (max-width:800px) { .fields { grid-template-columns:1fr; } }
+@media (max-width:800px) { .pair { grid-template-columns:1fr; } }
+</style>
+</head>
+<body>
+<main>
+<h1>로컬 YOLO 비교</h1>
+<p class="sub">같은 사진을 기준 점수 {{ confs|join('와 ') }}로 비교합니다. imgsz={{ imgsz }}, device={{ device }}. 사진은 이 컴퓨터 안에서만 처리합니다.</p>
+
+<form id="form">
+  <label for="photo"><b>사진 고르기</b></label>
+  <input type="file" id="photo" accept="image/jpeg,image/png,image/webp,image/bmp">
+  <button class="main" type="submit">분석하기</button>
+  <button type="button" id="sample">예제 버스 사진으로 해 보기</button>
+  <span>사진을 여기로 끌어다 놓아도 됩니다.</span>
+  <div class="fields">
+    <label>사진 출처 <input type="text" id="source" maxlength="300" placeholder="예: 직접 촬영"></label>
+    <label>공유 조건 <input type="text" id="share" maxlength="300" placeholder="예: 찍힌 사람에게 공개 동의를 받음"></label>
+  </div>
+  <label>저장한 결과 다시 열기 <select id="runs"><option value="">고르기</option></select></label>
+</form>
+<p id="status" role="status"></p>
+
+<section id="result" hidden>
+  <div class="bar" role="group" aria-label="보기 전환">
+    <button data-view="live">원본과 대조 (슬라이더)</button>
+    <button data-view="detect">박스 {{ confs|join(' / ') }} 비교</button>
+    <button data-view="segment">마스크 {{ confs|join(' / ') }} 비교</button>
+  </div>
+  <p class="note" id="diff"></p>
+  <div class="live" id="live">
+    <label>기준 점수 <output id="confText"></output><br><input type="range" id="conf" min="{{ confs[0] }}" max="0.95" step="0.01" value="{{ confs[0] }}"></label>
+    <label>보여 줄 결과 <select id="task"><option value="segment">마스크 ({{ models.segment }})</option><option value="detect">박스 ({{ models.detect }})</option></select></label>
+  </div>
+  <div class="pair" id="pair"></div>
+  <div class="pane files"><h2>원본 대조 기록</h2>
+    <p>모델이 낸 결과는 고치지 않고, 원본과 대조해 찾은 점을 따로 남깁니다.</p>
+    <div class="scroll" id="reviews"></div>
+    <form id="review" style="margin-top:16px">
+      <div class="fields">
+        <label>대상 <input type="text" name="target" placeholder="예: 마스크 #3 banana"></label>
+        <label>판정 <select name="verdict">{% for v in verdicts %}<option>{{ v }}</option>{% endfor %}</select></label>
+        <label>원본에서의 위치 <input type="text" name="location" placeholder="예: 오른쪽 아래, x 1075–1380, y 840–1025"></label>
+        <label>처리 <input type="text" name="action" placeholder="예: 사람이 sports ball을 과일로 정정"></label>
+      </div>
+      <label style="width:100%"><b>발견한 내용</b><textarea name="finding" rows="2"></textarea></label>
+      <button class="main">기록 남기기</button><span id="reviewStatus" role="status"></span>
+    </form></div>
+  <div class="pane files"><h2>입력과 저장한 파일</h2><dl id="info"></dl><p id="links"></p></div>
+</section>
+</main>
+
+<script>
+const CONFS = {{ confs|tojson }};
+const $ = id => document.getElementById(id);
+let run = null, view = 'live', picked = null;
+const COLORS = {{ colors|tojson }};
+
+function el(tag, text, cls) {
+  const e = document.createElement(tag);
+  if (text !== undefined) e.textContent = text;
+  if (cls) e.className = cls;
+  return e;
+}
+const url = file => '/outputs/' + encodeURIComponent(run.run_id) + '/' + file;
+
+function link(file, text) {
+  const a = el('a', text);
+  a.href = url(file); a.target = '_blank';
+  return a;
+}
+
+function table(items, task, high, conf) {
+  const t = el('table'), head = el('tr');
+  const cols = ['번호', '클래스', '점수', '박스 [x1, y1, x2, y2]'];
+  if (task === 'segment') cols.push('마스크');
+  cols.forEach(c => { const th = el('th', c); th.scope = 'col'; head.append(th); });
+  t.append(head);
+  items.forEach(o => {
+    const tr = el('tr'), gone = o.score < high;
+    tr.append(el('td', '#' + o.id), el('td', o.class_name),
+      el('td', o.score.toFixed(2) + (gone ? ` (${high.toFixed(2)}에서 제외)` : ''), gone ? 'gone' : ''),
+      el('td', o.box_xyxy.map(Math.round).join(', ')));
+    if (task === 'segment') {
+      const td = el('td'); td.append(link(`conf_${conf}/${o.mask_file}`, o.mask_area_px.toLocaleString() + ' px'));
+      tr.append(td);
+    }
+    t.append(tr);
+  });
+  return t;
+}
+
+function render() {
+  document.querySelectorAll('[data-view]').forEach(b => b.setAttribute('aria-pressed', b.dataset.view === view));
+  const pair = $('pair'); pair.replaceChildren();
+  const [low, high] = CONFS;
+  $('live').hidden = view !== 'live';
+  if (view === 'live') { renderLive(pair); return; }
+  const a = run.results[low][view], b = run.results[high][view];
+  const gone = a.filter(o => o.score < +high);
+  $('diff').textContent = !a.length
+    ? `기준 ${low}에서도 찾은 대상이 없습니다. 사진에 대상이 없다는 뜻은 아닙니다.`
+    : gone.length
+      ? `기준을 ${low}에서 ${high}으로 올리면 ${a.length}개 중 ${gone.length}개가 사라집니다: ` + gone.map(o => `#${o.id} ${o.class_name} ${o.score.toFixed(2)}`).join(', ')
+      : `두 기준의 결과가 같습니다. 점수가 ${low}와 ${high} 사이인 대상이 없습니다.`;
+  CONFS.forEach(c => {
+    const items = run.results[c][view], p = el('div', undefined, 'pane');
+    p.append(el('h3', `기준 점수 ${c}: ${items.length}개`));
+    const a = link(`conf_${c}/${view}.jpg`), img = el('img');
+    img.src = a.href; img.alt = `기준 점수 ${c}의 ${view === 'detect' ? '박스' : '마스크'} 결과, ${items.length}개`;
+    a.title = '크게 보기'; a.append(img);
+    const wrap = el('div', undefined, 'scroll');
+    wrap.append(items.length ? table(items, view, +high, c) : el('p', '찾은 대상이 없습니다.'));
+    p.append(a, wrap); pair.append(p);
+  });
+}
+
+// 저장된 0.25 결과(boxes.json, masks/*.png)를 읽어 원본 위에 다시 그린다.
+let drawing = 0;
+async function renderLive(pair) {
+  const turn = ++drawing, conf = +$('conf').value, task = $('task').value;
+  const all = run.results[CONFS[0]][task], items = all.filter(o => o.score >= conf);
+  $('confText').textContent = conf.toFixed(2);
+  $('diff').textContent = `기준 점수 ${conf.toFixed(2)}: ${all.length}개 중 ${items.length}개가 남습니다. ` +
+    `저장된 ${CONFS[0]} 결과를 점수로 걸러 보여 주므로, ${CONFS[0]}보다 낮은 후보는 여기에 나오지 않습니다.`;
+  if (!items.some(o => o.id === picked)) picked = null;
+  const left = el('div', undefined, 'pane'), right = el('div', undefined, 'pane');
+  const img = el('img'), canvas = el('canvas');
+  img.src = url('input.jpg'); img.alt = '원본 사진'; img.style.maxHeight = 'none';
+  canvas.setAttribute('role', 'img');
+  canvas.setAttribute('aria-label', '결과를 겹친 사진: ' + (items.map(o => `#${o.id} ${o.class_name}`).join(', ') || '찾은 대상 없음'));
+  left.append(el('h3', '원본'), img, el('p', '표에서 대상을 고르면 그 박스만 굵게 표시하고 JSON을 보여 줍니다.'));
+  right.append(el('h3', `${task === 'detect' ? '박스' : '마스크'} 결과: ${items.length}개`), canvas);
+  const wrap = el('div', undefined, 'scroll'), t = el('table'), head = el('tr');
+  ['대상', '점수', task === 'segment' ? '박스에서 마스크가 차지하는 비율' : '박스 [x1, y1, x2, y2]'].forEach(c => { const th = el('th', c); th.scope = 'col'; head.append(th); });
+  t.append(head);
+  items.forEach(o => {
+    const tr = el('tr'), td = el('td'), b = el('button', `#${o.id} ${o.class_name}`, 'pick');
+    b.setAttribute('aria-pressed', o.id === picked);
+    b.onclick = () => { picked = o.id === picked ? null : o.id; render(); };
+    td.append(b);
+    tr.append(td, el('td', o.score.toFixed(2)), el('td', task === 'segment' ? (o.mask_to_box_ratio === undefined ? '-' : Math.round(o.mask_to_box_ratio * 100) + '%') : o.box_xyxy.map(Math.round).join(', ')));
+    t.append(tr);
+  });
+  wrap.append(items.length ? t : el('p', '찾은 대상이 없습니다. 사진에 대상이 없다는 뜻은 아닙니다.'));
+  right.append(wrap);
+  const shown = picked ? items.filter(o => o.id === picked) : items;
+  left.append(el('pre', JSON.stringify(shown, null, 1).replace(/\[\s+([^\[\]{}]+?)\s+\]/g, (m, v) => '[' + v.replace(/\s+/g, ' ') + ']')));
+  pair.append(left, right);
+
+  const load = src => new Promise((ok, fail) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => fail(new Error(src)); i.src = src; });
+  const base = await load(img.src);
+  const masks = task === 'segment' ? await Promise.all(items.map(o => load(url(`conf_${CONFS[0]}/${o.mask_file}`)))) : [];
+  if (turn !== drawing) return;
+  canvas.width = base.naturalWidth; canvas.height = base.naturalHeight;
+  const g = canvas.getContext('2d', { willReadFrequently: true }), unit = Math.max(canvas.width, canvas.height) / 1000;
+  g.drawImage(base, 0, 0);
+  if (masks.length) {
+    const photo = g.getImageData(0, 0, canvas.width, canvas.height), tmp = el('canvas');
+    tmp.width = canvas.width; tmp.height = canvas.height;
+    const tg = tmp.getContext('2d', { willReadFrequently: true });
+    masks.forEach((m, k) => {
+      tg.drawImage(m, 0, 0);
+      const px = tg.getImageData(0, 0, tmp.width, tmp.height).data, n = parseInt(color(items[k]).slice(1), 16);
+      const rgb = [n >> 16, (n >> 8) & 255, n & 255];
+      for (let i = 0; i < px.length; i += 4) if (px[i] > 127) for (let c = 0; c < 3; c++) photo.data[i + c] = photo.data[i + c] * .45 + rgb[c] * .55;
+    });
+    g.putImageData(photo, 0, 0);
+  }
+  g.font = `${Math.max(12, 20 * unit)}px sans-serif`; g.textBaseline = 'top';
+  items.slice().reverse().forEach(o => {
+    const [x1, y1, x2, y2] = o.box_xyxy;
+    g.globalAlpha = picked && o.id !== picked ? .3 : 1;
+    g.strokeStyle = color(o); g.lineWidth = (o.id === picked ? 8 : 3) * unit;
+    g.strokeRect(x1, y1, x2 - x1, y2 - y1);
+  });
+  const placed = [];
+  items.forEach(o => {
+    const [x1, y1] = o.box_xyxy, text = `#${o.id} ${o.class_name} ${o.score.toFixed(2)}`;
+    g.globalAlpha = picked && o.id !== picked ? .3 : 1;
+    const w = g.measureText(text).width + 10 * unit, h = 28 * unit, x = Math.min(Math.max(0, x1), canvas.width - w);
+    let y = y1 >= h ? y1 - h : y1;
+    while (placed.some(p => x < p[0] + p[2] && p[0] < x + w && y < p[1] + h && p[1] < y + h) && y + 2 * h < canvas.height) y += h;
+    placed.push([x, y, w]);
+    g.fillStyle = '#1B2A41'; g.fillRect(x, y, w, h);
+    g.fillStyle = '#fff'; g.fillText(text, x + 5 * unit, y + 5 * unit);
+  });
+  canvas.dataset.ready = '1';
+}
+const color = o => COLORS[(o.id - 1) % COLORS.length];
+
+function renderReviews() {
+  const box = $('reviews');
+  if (!run.reviews.length) { box.replaceChildren(el('p', '아직 남긴 기록이 없습니다.')); return; }
+  const t = el('table'), head = el('tr');
+  ['번호', '판정', '대상', '원본에서의 위치', '발견한 내용', '처리'].forEach(c => { const th = el('th', c); th.scope = 'col'; head.append(th); });
+  t.append(head);
+  run.reviews.forEach(v => {
+    const tr = el('tr');
+    tr.append(el('td', v.no), el('td', v.verdict), ...[v.target, v.location, v.finding, v.action].map(x => el('td', x || '-', 'wrap')));
+    t.append(tr);
+  });
+  box.replaceChildren(t);
+}
+$('review').addEventListener('submit', async e => {
+  e.preventDefault();
+  const form = e.target, note = $('reviewStatus');
+  try {
+    const res = await fetch(`/api/runs/${encodeURIComponent(run.run_id)}/review`, { method: 'POST',
+      headers: { 'X-Local-App': 'yolo', 'Content-Type': 'application/json' }, body: JSON.stringify(Object.fromEntries(new FormData(form))) });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error);
+    run.reviews = data; form.reset(); renderReviews(); note.className = ''; note.textContent = 'review.json에 저장했습니다.';
+  } catch (err) { note.className = 'gone'; note.textContent = err instanceof TypeError ? '서버에 연결하지 못했습니다.' : err.message; }
+});
+
+function show(data) {
+  run = data; picked = null;
+  const i = data.manifest.input;
+  const info = { '사진': `${i.original_name} (${i.original_width || i.width}×${i.original_height || i.height} → ${i.width}×${i.height})`,
+    '출처': i.source, '공유 조건': i.share_condition || '적지 않음 (확인 필요)', '저장 폴더': data.manifest.execution.output_dir };
+  $('info').replaceChildren(...Object.entries(info).flatMap(([k, v]) => [el('dt', k), el('dd', v)]));
+  const links = [link('manifest.json', 'manifest.json'), ...CONFS.map(c => link(`conf_${c}/boxes.json`, `박스 좌표 JSON (${c})`))];
+  $('links').replaceChildren(...links.flatMap((a, n) => n ? [' · ', a] : [a]));
+  $('result').hidden = false; $('reviewStatus').textContent = ''; render(); renderReviews();
+}
+async function loadRuns() {
+  const names = await (await fetch('/api/runs')).json();
+  $('runs').replaceChildren(new Option('고르기', ''), ...names.map(n => new Option(n, n)));
+}
+async function openRun(id) {
+  if (!id) return;
+  const res = await fetch('/api/runs/' + encodeURIComponent(id)), data = await res.json();
+  $('status').className = res.ok ? '' : 'error';
+  $('status').textContent = res.ok ? '저장한 결과를 열었습니다.' : data.error;
+  if (res.ok) show(data);
+}
+$('runs').addEventListener('change', e => openRun(e.target.value));
+$('conf').addEventListener('input', () => render());
+$('task').addEventListener('change', () => { picked = null; render(); });
+
+async function send(body, label) {
+  const buttons = document.querySelectorAll('form button');
+  buttons.forEach(b => b.disabled = true);
+  $('status').className = ''; $('status').textContent = `${label} 분석 중입니다…`;
+  try {
+    const res = await fetch('/api/analyze', { method: 'POST', body, headers: { 'X-Local-App': 'yolo' } });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error);
+    $('status').textContent = `${label} 분석을 마치고 결과를 저장했습니다.`;
+    show(data); loadRuns();
+  } catch (e) {
+    $('status').className = 'error';
+    $('status').textContent = e instanceof TypeError ? '서버에 연결하지 못했습니다. app.py가 실행 중인지 확인해 주세요.' : e.message;
+  } finally { buttons.forEach(b => b.disabled = false); }
+}
+function sendFile(file) {
+  if (!file) { $('status').className = 'error'; $('status').textContent = '사진을 먼저 골라 주세요.'; return; }
+  const f = new FormData(); f.append('photo', file); f.append('source', $('source').value); f.append('share', $('share').value); send(f, file.name);
+}
+$('form').addEventListener('submit', e => { e.preventDefault(); sendFile($('photo').files[0]); });
+$('sample').addEventListener('click', () => { const f = new FormData(); f.append('sample', 'bus'); send(f, '예제 버스 사진'); });
+document.querySelectorAll('[data-view]').forEach(b => b.addEventListener('click', () => { view = b.dataset.view; render(); }));
+// 주소로 바로 열기: /?run=폴더이름&view=live|detect|segment&task=detect|segment&conf=0.50
+const query = new URLSearchParams(location.search);
+if (['live', 'detect', 'segment'].includes(query.get('view'))) view = query.get('view');
+if (query.get('task') === 'detect') $('task').value = 'detect';
+if (query.get('conf')) $('conf').value = query.get('conf');
+loadRuns(); openRun(query.get('run'));
+addEventListener('dragover', e => { e.preventDefault(); $('form').classList.add('over'); });
+addEventListener('dragleave', e => { if (!e.relatedTarget) $('form').classList.remove('over'); });
+addEventListener('drop', e => { e.preventDefault(); $('form').classList.remove('over'); if (e.dataTransfer.files[0] && !$('sample').disabled) sendFile(e.dataTransfer.files[0]); });
+</script>
+</body>
+</html>

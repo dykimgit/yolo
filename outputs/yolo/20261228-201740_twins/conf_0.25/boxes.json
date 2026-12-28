@@ -1,0 +1,151 @@
+{
+  "conf": 0.25,
+  "image": "../input.jpg",
+  "image_size": {
+    "width": 1920,
+    "height": 1280
+  },
+  "box_format": "xyxy: [왼쪽 x, 위 y, 오른쪽 x, 아래 y], input.jpg의 픽셀 좌표",
+  "detect": [
+    {
+      "id": 1,
+      "class_id": 0,
+      "class_name": "person",
+      "score": 0.8483,
+      "box_xyxy": [
+        366.8,
+        320.4,
+        938.8,
+        1248.9
+      ]
+    },
+    {
+      "id": 2,
+      "class_id": 0,
+      "class_name": "person",
+      "score": 0.7112,
+      "box_xyxy": [
+        901.1,
+        270.7,
+        1591.5,
+        1069.5
+      ]
+    },
+    {
+      "id": 3,
+      "class_id": 46,
+      "class_name": "banana",
+      "score": 0.4271,
+      "box_xyxy": [
+        1074.4,
+        839.1,
+        1374.7,
+        1026.8
+      ]
+    },
+    {
+      "id": 4,
+      "class_id": 32,
+      "class_name": "sports ball",
+      "score": 0.3398,
+      "box_xyxy": [
+        608.7,
+        941.2,
+        771.7,
+        1109.5
+      ]
+    }
+  ],
+  "segment": [
+    {
+      "id": 1,
+      "class_id": 0,
+      "class_name": "person",
+      "score": 0.8721,
+      "box_xyxy": [
+        369.3,
+        322.0,
+        938.9,
+        1249.0
+      ],
+      "mask_file": "masks/001_person.png",
+      "mask_area_px": 268896,
+      "mask_to_box_ratio": 0.509
+    },
+    {
+      "id": 2,
+      "class_id": 0,
+      "class_name": "person",
+      "score": 0.8076,
+      "box_xyxy": [
+        892.6,
+        266.2,
+        1591.6,
+        1083.2
+      ],
+      "mask_file": "masks/002_person.png",
+      "mask_area_px": 264894,
+      "mask_to_box_ratio": 0.464
+    },
+    {
+      "id": 3,
+      "class_id": 32,
+      "class_name": "sports ball",
+      "score": 0.4829,
+      "box_xyxy": [
+        607.2,
+        943.7,
+        772.1,
+        1113.7
+      ],
+      "mask_file": "masks/003_sports_ball.png",
+      "mask_area_px": 22061,
+      "mask_to_box_ratio": 0.787
+    },
+    {
+      "id": 4,
+      "class_id": 46,
+      "class_name": "banana",
+      "score": 0.424,
+      "box_xyxy": [
+        1073.0,
+        835.8,
+        1385.1,
+        1020.6
+      ],
+      "mask_file": "masks/004_banana.png",
+      "mask_area_px": 35652,
+      "mask_to_box_ratio": 0.618
+    },
+    {
+      "id": 5,
+      "class_id": 52,
+      "class_name": "hot dog",
+      "score": 0.3304,
+      "box_xyxy": [
+        746.5,
+        224.9,
+        1148.8,
+        977.5
+      ],
+      "mask_file": "masks/005_hot_dog.png",
+      "mask_area_px": 191727,
+      "mask_to_box_ratio": 0.633
+    },
+    {
+      "id": 6,
+      "class_id": 47,
+      "class_name": "apple",
+      "score": 0.2913,
+      "box_xyxy": [
+        606.9,
+        942.4,
+        774.8,
+        1110.1
+      ],
+      "mask_file": "masks/006_apple.png",
+      "mask_area_px": 22273,
+      "mask_to_box_ratio": 0.791
+    }
+  ]
+}

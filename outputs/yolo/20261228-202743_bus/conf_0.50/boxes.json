@@ -1,0 +1,148 @@
+{
+  "conf": 0.5,
+  "image": "../input.jpg",
+  "image_size": {
+    "width": 810,
+    "height": 1080
+  },
+  "box_format": "xyxy: [왼쪽 x, 위 y, 오른쪽 x, 아래 y], input.jpg의 픽셀 좌표",
+  "detect": [
+    {
+      "id": 1,
+      "class_id": 5,
+      "class_name": "bus",
+      "score": 0.8809,
+      "box_xyxy": [
+        0.0,
+        230.5,
+        802.9,
+        750.7
+      ]
+    },
+    {
+      "id": 2,
+      "class_id": 0,
+      "class_name": "person",
+      "score": 0.8709,
+      "box_xyxy": [
+        48.5,
+        397.7,
+        240.3,
+        902.4
+      ]
+    },
+    {
+      "id": 3,
+      "class_id": 0,
+      "class_name": "person",
+      "score": 0.8603,
+      "box_xyxy": [
+        222.9,
+        404.8,
+        345.5,
+        861.0
+      ]
+    },
+    {
+      "id": 4,
+      "class_id": 0,
+      "class_name": "person",
+      "score": 0.8481,
+      "box_xyxy": [
+        669.7,
+        394.2,
+        809.9,
+        879.4
+      ]
+    },
+    {
+      "id": 5,
+      "class_id": 0,
+      "class_name": "person",
+      "score": 0.6625,
+      "box_xyxy": [
+        0.2,
+        553.2,
+        59.4,
+        871.5
+      ]
+    }
+  ],
+  "segment": [
+    {
+      "id": 1,
+      "class_id": 0,
+      "class_name": "person",
+      "score": 0.8767,
+      "box_xyxy": [
+        52.7,
+        396.9,
+        243.4,
+        906.0
+      ],
+      "mask_file": "masks/001_person.png",
+      "mask_area_px": 49336,
+      "mask_to_box_ratio": 0.508
+    },
+    {
+      "id": 2,
+      "class_id": 0,
+      "class_name": "person",
+      "score": 0.8636,
+      "box_xyxy": [
+        669.2,
+        395.7,
+        809.9,
+        880.2
+      ],
+      "mask_file": "masks/002_person.png",
+      "mask_area_px": 21319,
+      "mask_to_box_ratio": 0.313
+    },
+    {
+      "id": 3,
+      "class_id": 5,
+      "class_name": "bus",
+      "score": 0.8557,
+      "box_xyxy": [
+        5.0,
+        228.5,
+        806.7,
+        740.1
+      ],
+      "mask_file": "masks/003_bus.png",
+      "mask_area_px": 255303,
+      "mask_to_box_ratio": 0.622
+    },
+    {
+      "id": 4,
+      "class_id": 0,
+      "class_name": "person",
+      "score": 0.8107,
+      "box_xyxy": [
+        221.2,
+        405.3,
+        344.5,
+        859.4
+      ],
+      "mask_file": "masks/004_person.png",
+      "mask_area_px": 33631,
+      "mask_to_box_ratio": 0.601
+    },
+    {
+      "id": 5,
+      "class_id": 0,
+      "class_name": "person",
+      "score": 0.6457,
+      "box_xyxy": [
+        0.5,
+        550.2,
+        73.7,
+        872.1
+      ],
+      "mask_file": "masks/005_person.png",
+      "mask_area_px": 11053,
+      "mask_to_box_ratio": 0.469
+    }
+  ]
+}
