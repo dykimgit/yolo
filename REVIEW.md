@@ -14,7 +14,7 @@
 - **결과 폴더**: [outputs/yolo/20261228-201740_twins](outputs/yolo/20261228-201740_twins) (설정과 버전은 [manifest.json](outputs/yolo/20261228-201740_twins/manifest.json))
 - **좌표 기준**: 그 폴더의 `input.jpg` (1920×1280픽셀, 원본 5760×3840을 줄인 것)
 - **대조 방법**: 원본과 마스크를 확대해 나란히 비교하고, 겹친 픽셀 수는 저장된 마스크 파일로 계산
-- **대조한 사람**: Claude Code가 초안을 작성함. **제출자의 확인 필요**
+- **대조한 사람**: Claude Code가 초안을 작성하고, 제출자가 원본과 비교해 확인함 (2026-12-28)
 
 ## 기준 점수에 따른 차이
 
@@ -80,7 +80,7 @@
 - **결과 폴더**: [outputs/yolo/20261228-202743_bus](outputs/yolo/20261228-202743_bus) (설정과 버전은 [manifest.json](outputs/yolo/20261228-202743_bus/manifest.json))
 - **좌표 기준**: 그 폴더의 `input.jpg` (810×1080픽셀, 원본과 같은 크기)
 - **화면 캡처**: [원본과 대조](docs/bus-screen-1-live.png) · [마스크 비교](docs/bus-screen-2-mask-compare.png)
-- **대조한 사람**: Claude Code가 초안을 작성함. **제출자의 확인 필요**
+- **대조한 사람**: Claude Code가 초안을 작성하고, 제출자가 원본과 비교해 확인함 (2026-12-28)
 
 ## 찾은 대상
 
